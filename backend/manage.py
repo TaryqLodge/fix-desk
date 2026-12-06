@@ -78,7 +78,7 @@ def main():
                 "- Migration 002: NOT YET EXECUTED at this snapshot.\n\n"
                 "## Relationships and deployment\n\n"
                 "Initial migration creates six linked domain tables. A composite room/residence foreign key enforces room scope. "
-                "Identity columns generate IDs above the preserved seed maximum. Auth subjects are unique opaque Replit subjects; only privately mapped accounts have access. "
+                "Identity columns generate IDs above the preserved seed maximum. Auth subjects are unique opaque Replit subjects; verified new subjects receive student profiles and existing profiles are retained. "
                 "Sessions, one-use OIDC state and events are PostgreSQL-backed. Category defaults are keyed by residence/category and affect new requests only.\n\n"
                 "Development migration commands are explicit, never startup/build hooks. Replit Publish applies the development-to-production schema diff; "
                 "do not run this development migration tool against production.\n"

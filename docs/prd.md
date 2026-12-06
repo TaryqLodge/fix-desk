@@ -7,7 +7,7 @@ The user's current infrastructure instruction supersedes Supabase/Vercel/Render 
 ## Functional scope
 
 - Two residences, 60 rooms each, 120 students plus two staff, four categories and 100 seeded requests (50/residence), with 198 initial history rows.
-- Real OIDC sign-in, no public application signup or automatic role assignment. Privately map verified subjects to provisioned local users.
+- Real OIDC sign-in with automatic student profiles and server-assigned demo residence/room after verification. Preserve returning profiles and requests; no manual linking or approval. Staff assignment remains backend-only.
 - Students list/search/filter only their own requests and view only their own history, even within the same residence.
 - Students submit trimmed title 1–80, description 1–500, valid category. Owner, room, residence and Submitted status are server-derived.
 - Staff list/search/filter only their residence, and advance Submitted → In progress → Resolved, one stage exactly. No backwards, skip, repeat or final changes. Lock the request row and atomically write status, history and event.
@@ -35,4 +35,4 @@ Public `/health`, `/api/health`, `/docs` and `/api/docs`. Application endpoints 
 
 See `api-contract.md` and the actual FastAPI `/api/openapi.json` for inputs/errors. API tests use real PostgreSQL rollback fixtures; real-person OAuth and physical-phone checks remain a separate requirement.
 
-**Non-goals:** notifications, payment, booking, emergency dispatch, uploads, maps, chatbot, runtime AI, generated assets, extra paid services or public self-provisioning.
+**Non-goals:** notifications, payment, booking, emergency dispatch, uploads, maps, chatbot, runtime AI, generated assets, extra paid services, unauthenticated provisioning or public staff-role selection.

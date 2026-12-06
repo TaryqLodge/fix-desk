@@ -7,4 +7,4 @@ Embedded native-auth pages restrict the accounts usable from the preview. Multi-
 
 **Why:** Both the user and a real-browser check encountered the provider's “You can only log in with your account in the Preview window” message. Opening the provider in a new top-level tab displayed the normal account sign-in options instead.
 
-**How to apply:** Preserve standalone navigation when starting authentication from an iframe. Reaching the provider page is not proof of successful identity verification or demo-account setup; actual provider sign-in and server-side mapping remain necessary.
+**How to apply:** Preserve standalone navigation when starting authentication from an iframe. Reaching the provider page is not proof of successful identity verification or profile creation; confirm the verified callback and authenticated application session, not just the account chooser.

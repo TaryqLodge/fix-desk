@@ -22,3 +22,12 @@ No real account walkthrough, peer feedback, physical-phone check, instructor app
 - Signature, issuer, audience, expiry, nonce, PKCE/state, identity mapping and all data scopes remain unchanged. Real demo-account setup is still pending the user's provider sign-in.
 - Browser confirmation: the embedded login link has a new-tab target and opens the normal real-provider sign-in page without the preview-only account notice. Standalone login retains the same-tab target. A locator click did not register initially; a coordinate click opened the tab. Anonymous focus refresh was subsequently adjusted not to unmount the login link during interaction.
 - Regression suite: 37 tests passed; frontend typecheck passed. No authenticated callback or signed-in dashboard result is claimed.
+
+## 2026-12-06 — automatic verified-student access
+
+- The user explicitly replaced manual linking/preapproval with automatic access after verified sign-in. Updated current instructions and access documentation; preserved the supplied kit and original seed/tests.
+- After full identity verification and expiry checks, first-time subjects receive distinct student profiles and server-assigned demo residence/room. Email collisions cannot claim existing profiles; returning users retain their IDs, roles, assignments and requests.
+- Profile, session and login event share the PostgreSQL transaction. Existing pending subjects no longer need approval; they can sign in again. No public role-promotion endpoint, UI change, schema migration, dependency or unrelated functionality was added.
+- Added full server login/callback tests, returning-user and two-account isolation coverage, retention of all five assessment fixtures, failed-identity rejection and empty-installation defaults. Final `pnpm test`: **55 passed**, one upstream deprecation warning.
+- The browser-test issuer uses a trailing slash. Corrected only discovery URL construction and retained exact issuer equality; the browser harness must configure the canonical issuer exactly. Production defaults to the native provider.
+- Full browser journey passed with signed synthetic identities: automatic first login, UI request creation/reload, logout, second-account isolation and blocked staff escalation, then same-account return preserving the request. Restored the native issuer; removed only the two generated test profiles and one test request, preserving other requests.

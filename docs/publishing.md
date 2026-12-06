@@ -19,23 +19,13 @@ The user explicitly replaced the original Supabase/Vercel/Render requirement wit
 4. Ensure production receives the built-in database configuration and Replit Auth client context. Leave local-only `PUBLIC_ORIGIN` and `API_INTERNAL_URL` unset in Replit. They are only for local Docker/development. The runtime validates its callback host against Replit's supplied domain allowlist.
 5. Click **Publish** yourself. Copy the actual resulting URL to README only after it exists. No live URL or completed publication is claimed yet.
 6. On the live URL confirm `/api/health` says connected, `/docs` opens public interactive API documentation, and `/api/me` returns 401 before sign-in.
-7. Have the five demo accounts log in privately. Each unprovisioned identity must be denied with 403 and recorded privately in `pending_identities`. Verify the person and map the subject to the appropriate existing local user in the database pane. Development mappings are data and do not automatically propagate to an existing production database.
+7. Have separate assessment identities sign in. Verified first-time subjects must receive their own student profile and a server-assigned demo residence/room without linking or approval. Returning identities, including authorized staff, must retain their profiles. Development profiles are data and do not automatically propagate to an existing production database.
 8. Confirm Student A1 cannot retrieve Student A2 or B1 records through the screen, direct URL or API. Staff A cannot list/read/update residence B. Test creation, workflow conflicts, search, extras, sign-out and physical-phone layout.
 9. Record the real live app/API URLs, demo video, actual account-isolation results and reviewer feedback. Only after user review and README completion create the final tag.
 
-## Production mapping example (operator action only)
+## Staff assignment (operator action only)
 
-Use the production database pane privately. First inspect the verified subject in `pending_identities`, then map **that exact subject**, not an email or browser-provided ID:
-
-```sql
-UPDATE users SET auth_subject = (
-  SELECT auth_subject FROM pending_identities WHERE auth_subject = 'VERIFIED_PENDING_SUBJECT'
-)
-WHERE id = 1001 AND auth_subject IS NULL
-  AND EXISTS (SELECT 1 FROM pending_identities WHERE auth_subject = 'VERIFIED_PENDING_SUBJECT');
-```
-
-Replace the subject privately and choose the correct provisioned demo user. Review the affected-row count; it should be one. No actual subject belongs in Git. Sign in again after mapping. There is intentionally no public provisioning page.
+Student access requires no operator action. Staff permissions can only be assigned privately by a trusted backend/database operator after verifying the actual person and intended residence. An operator must update the local role and valid residence assignment together and clear the student room when granting staff. Never grant staff from a frontend role selector, identity claim or matching email. Existing authorized staff profiles are not changed by login.
 
 ## After publishing
 

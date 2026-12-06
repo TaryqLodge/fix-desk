@@ -32,28 +32,21 @@ The chosen forest-green midterm design and student → submit → confirmation �
    ```
    The initial step is idempotent; the migration tool refuses a manufactured “before” snapshot after priority has been applied. Do not repeat the priority step after users have changed data. No development migration command runs in a production build or startup.
 4. Run the configured frontend and API workflows. The web service starts Next.js; the API service starts FastAPI, not the preserved Vite/Express code.
-5. Log in and privately map verified demo identities as described below. No provider keys are required.
+5. Log in. Verified new identities receive a student profile automatically; no linking or approval is required. No provider keys are required.
 
 ## Provisioning and identity verification
 
 Authentication verifies Replit OIDC tokens on FastAPI, including signature, issuer, audience, expiry and nonce; PKCE/state bind the authorization code flow. Opaque, hashed, HTTP-only session tokens live in PostgreSQL. Sessions expire no later than the verified identity token and last at most eight hours. Writes require a CSRF token. No passwords, JWTs or role/residence choices enter the frontend.
 
-Only existing provisioned local accounts can be mapped. An unmapped verified sign-in returns **403**, records its subject privately in `pending_identities`, and does not create an authorized session. In the **development database pane**, privately inspect pending subjects:
+A new, fully verified subject gets its own **student** profile in PostgreSQL in the same transaction as its session. The backend assigns the first existing demo residence/room; an empty installation creates `Demo Residence` / `Demo 101` as ordinary data, not startup DDL. No manual account linking, preapproved identity or residence-office approval is required.
 
-```sql
-SELECT auth_subject, last_seen FROM pending_identities ORDER BY last_seen DESC;
-```
+Returning subjects retain their existing ID, role, email, residence, room and requests. Existing assessment identities remain functional. Email is display metadata, never an identity match: a duplicate/missing email uses a stable private alias rather than inheriting somebody else's seeded account. Previously pending subjects can simply sign in again.
 
-After verifying which person owns that sign-in, use the development-only tool:
+Staff privileges must be assigned by a trusted backend/database operator after verifying the person and intended residence. No public staff-promotion route exists; roles or residence IDs sent in browser parameters or identity claims cannot grant permissions. Do not commit actual subjects, cookies, tokens or credentials.
 
-```sh
-uv run --frozen python -m backend.manage map-user --development \
-  --user-id 1001 --subject 'VERIFIED_SUBJECT_FROM_PRIVATE_DATABASE'
-```
+Assessment still requires separate signed-in users for the two-account test. Use two real student identities and an existing authorized staff identity; no role-switch shortcut or shared student session is provided. Development user data does not automatically propagate to an existing production database.
 
-Provision five distinct demo accounts: Student A1=`1001`, Student A2=`1002`, Student B1=`2001`, Staff A=`1000`, Staff B=`2000`. Subjects are opaque strings, not Supabase UUIDs. Never commit actual subjects, cookies, tokens or credentials. Sign in again after mapping. Do not grant residence staff an administrative provisioning endpoint.
-
-For an already published database, mappings are **data**, not schema: later development mappings do not automatically update production. An operator must inspect verified pending identities and map the appropriate existing user in the production database pane. No automatic production data mutation or migration script is provided.
+The OIDC issuer defaults to the native provider. `ISSUER_URL` is trusted **server-only** configuration used by the native browser-testing harness; it must exactly match the provider's advertised issuer, including any trailing slash. Never accept an issuer from requests or leave a test override active after testing.
 
 ## Run and test
 
@@ -100,7 +93,7 @@ Open `http://localhost:3000/login`; the Next.js server proxies `/api` internally
 
 ## Publishing
 
-See [Replit publishing instructions](docs/publishing.md). Both active artifact services have production commands configured. The user must review the database schema diff and publishing estimate and click Publish. No schema writes occur in a build/start command. Verify live `/docs`, real sign-in, five-account isolation and mobile flows before treating the assignment as released.
+See [Replit publishing instructions](docs/publishing.md). Both active artifact services have production commands configured. The user must review the database schema diff and publishing estimate and click Publish. No schema writes occur in a build/start command. Verify live `/docs`, real sign-in, two-account and cross-residence isolation, and mobile flows before treating the assignment as released.
 
 ## Reuse, AI tools and limitations
 

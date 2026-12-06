@@ -1,7 +1,8 @@
 """Replit OIDC + PKCE. Signed identity is verified only on the server.
 
-Sessions/one-use login state live in PostgreSQL, not process memory. No local
-passwords, auto-provisioning, role headers, or email-based account matching.
+Sessions/one-use login state live in PostgreSQL, not process memory. First
+verified sign-ins receive a student profile; never trust client-selected roles
+or match identities by email.
 """
 import base64
 import hashlib
@@ -15,12 +16,14 @@ from urllib.parse import urlencode
 import httpx
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from .db import database
 
 router = APIRouter()
-ISSUER = "https://replit.com/oidc"
+# Trusted server configuration also allows the native OIDC browser test issuer.
+# It is never taken from a request, token claim, or frontend parameter.
+ISSUER = os.environ.get("ISSUER_URL") or "https://replit.com/oidc"
 COOKIE = "fixdesk_sid"
 
 
@@ -30,7 +33,7 @@ def digest(value: str) -> str:
 
 @lru_cache(maxsize=1)
 def oidc_configuration():
-    response = httpx.get(f"{ISSUER}/.well-known/openid-configuration", timeout=15)
+    response = httpx.get(f"{ISSUER.rstrip('/')}/.well-known/openid-configuration", timeout=15)
     response.raise_for_status()
     config = response.json()
     if config["issuer"] != ISSUER:
@@ -77,6 +80,51 @@ def public_origin(request: Request) -> str:
 
 def secure_cookies() -> bool:
     return not os.environ.get("PUBLIC_ORIGIN", "").startswith("http://localhost")
+
+
+def student_profile(db, claims: dict):
+    """Resolve only a verified subject; create missing students in this transaction."""
+    subject = claims["sub"]
+    existing = db.execute("SELECT id FROM users WHERE auth_subject=%s", (subject,)).fetchone()
+    if existing:
+        return existing  # Never overwrite an existing role, room, email or requests.
+    assignment = db.execute(
+        "SELECT id AS room_id,residence_id FROM rooms ORDER BY residence_id,id LIMIT 1",
+    ).fetchone()
+    if not assignment:
+        # Empty installations still work. These are normal data writes, not DDL
+        # or a reset/reseed, and the unique constraints handle simultaneous logins.
+        residence = db.execute(
+            """INSERT INTO residences(name) VALUES('Demo Residence')
+               ON CONFLICT(name) DO UPDATE SET name=EXCLUDED.name RETURNING id""",
+        ).fetchone()
+        assignment = db.execute(
+            """INSERT INTO rooms(residence_id,label) VALUES(%s,'Demo 101')
+               ON CONFLICT(residence_id,label) DO UPDATE SET label=EXCLUDED.label
+               RETURNING id AS room_id,residence_id""", (residence["id"],),
+        ).fetchone()
+    # Email is display metadata, never an identity key. A stable private alias
+    # handles missing/duplicate emails without taking over an assessment account.
+    alias = f"{digest(subject)}@identity.fixdesk.invalid"
+    email = claims.get("email")
+    candidates = [alias]
+    if isinstance(email, str) and 0 < len(email.strip()) <= 120 and "@" in email and not any(
+        ord(char) < 32 for char in email
+    ):
+        candidates.insert(0, email.strip())
+    for candidate in candidates:
+        user = db.execute(
+            """INSERT INTO users(auth_subject,email,role,residence_id,room_id)
+               VALUES(%s,%s,'student',%s,%s) ON CONFLICT DO NOTHING RETURNING id""",
+            (subject, candidate, assignment["residence_id"], assignment["room_id"]),
+        ).fetchone()
+        if user:
+            return user
+        # Another callback may have created this subject while we were inserting.
+        existing = db.execute("SELECT id FROM users WHERE auth_subject=%s", (subject,)).fetchone()
+        if existing:
+            return existing
+    raise RuntimeError("Unable to create a unique student profile")
 
 
 def current_user(request: Request, db=database):
@@ -158,28 +206,14 @@ def callback(request: Request, db=database):
         claims = verify_identity(tokens_response.json()["id_token"], flow["nonce"])
     except (httpx.HTTPError, jwt.PyJWTError, ValueError, KeyError, TypeError):
         return JSONResponse({"detail": "Identity verification failed. Please log in again"}, status_code=401)
-    user = db.execute("SELECT id FROM users WHERE auth_subject=%s", (claims["sub"],)).fetchone()
-    response = RedirectResponse("/", 303) if user else HTMLResponse(
-        '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'
-        '<title>Demo account not connected · Fixdesk</title>'
-        '<body style="font-family:system-ui;background:#f9f8f5;color:#183c2d;padding:2rem;max-width:36rem;margin:auto">'
-        '<h1>Demo account not connected</h1><p>Your identity was verified, but it is not linked to an assessment account. '
-        'Sign in with a configured student or staff account.</p>'
-        '<a href="/?auth_error=not_provisioned">Back to Fixdesk</a></body></html>', status_code=403,
-    )
-    response.delete_cookie("fixdesk_oidc", path="/api/callback")
-    if not user:
-        response.delete_cookie(COOKIE, path="/")
-        # Verified pending subjects are visible only to the database operator.
-        db.execute(
-            """INSERT INTO pending_identities(auth_subject) VALUES(%s)
-               ON CONFLICT(auth_subject) DO UPDATE SET last_seen=now()""", (claims["sub"],),
-        )
-        return response
-    sid, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
     ttl = min(8 * 3600, max(0, int(claims["exp"]) - int(time.time())))
     if not ttl:
         return JSONResponse({"detail": "Identity expired"}, status_code=401)
+    user = student_profile(db, claims)
+    db.execute("DELETE FROM pending_identities WHERE auth_subject=%s", (claims["sub"],))
+    response = RedirectResponse("/", 303)
+    response.delete_cookie("fixdesk_oidc", path="/api/callback")
+    sid, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
     db.execute("DELETE FROM auth_sessions WHERE expires_at < now()")
     db.execute(
         """INSERT INTO auth_sessions(token_hash,user_id,auth_subject,csrf_token,expires_at)

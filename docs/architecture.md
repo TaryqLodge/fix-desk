@@ -10,7 +10,7 @@ Browser → Replit path router
                               ▼
                  Replit PostgreSQL (server credentials only)
                  - Six core related seed tables
-                 - Unique subject-to-provisioned-user mapping
+                 - Unique verified subject-to-user mapping; automatic first-login students
                  - Hashed sessions and expiring one-use OIDC state
                  - Residence/category defaults
                  - Identity-scoped event records

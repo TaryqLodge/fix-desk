@@ -2,12 +2,12 @@
 
 The native-infrastructure revision uses Next.js in `frontend/`, FastAPI in `backend/`, Replit PostgreSQL and Replit OIDC. This supersedes the hosting/auth providers in the original final kit, not its security or testing requirements. The original prototype stays in `artifacts/fixdesk/`.
 
-Browser calls use same-origin `/api` with credentials. No browser database access, local demo identity, public provisioning or client-selected owner/room/role. All JSON mutations require `X-CSRF-Token` from `/api/me`. Login is a full redirect to `/api/login`; logout is POST `/api/logout`. Unknown identities receive 403 and must be provisioned privately by an operator. Use “Log in” and “Log out” in the UI.
+Browser calls use same-origin `/api` with credentials. No browser database access, local demo identity, unauthenticated provisioning endpoint or client-selected owner/room/role. All JSON mutations require `X-CSRF-Token` from `/api/me`. Login is a full redirect to `/api/login`; logout is POST `/api/logout`. The verified callback automatically creates missing student profiles with server-assigned demo residence/room and redirects to `/`; existing subjects retain their profile. Staff permissions remain backend-only. Use “Log in” and “Log out” in the UI.
 
 ## Routes and exact responses
 
 - `GET /api/health`: public `{status:"ok", database:"connected"}`.
-- `GET /api/me`: `{id:number,email:string,role:"student"|"staff",residence_id:number,residence_name:string,room_id:number|null,room_label:string|null,csrf_token:string}`. Missing/invalid session 401; unmapped subject 403.
+- `GET /api/me`: `{id:number,email:string,role:"student"|"staff",residence_id:number,residence_name:string,room_id:number|null,room_label:string|null,csrf_token:string}`. Missing/invalid session 401.
 - `GET /api/categories`: array of `{id:number,name:string}`.
 - `GET /api/requests?q=&status=&category_id=`: array of Request below, always scoped server-side.
 - `POST /api/requests`: `{title,description,category_id:number}`; student only; returns Request (201).

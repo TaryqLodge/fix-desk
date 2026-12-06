@@ -27,7 +27,7 @@ CS102 final accommodation-maintenance app. Current user-approved stack: Next.js,
 - `artifacts/fixdesk/` and old Express source are preserved midterm history, not the active application stack.
 - `backend/schema.sql`, `seed.py`, `seed.sql` and `tests/test_seed.py` remain the original fixture implementation.
 - `docs/midterm/` preserves changed midterm documents; `docs/final-kit/` preserves the supplied kit.
-- No runtime AI or external paid service is required. No simulated identity or public provisioning.
-- Only privately verified subjects map to existing local users. Never auto-map email, frontend IDs or the workspace owner.
+- No runtime AI or external paid service is required. No simulated identity or unauthenticated provisioning endpoint.
+- After full OIDC verification, first-time subjects automatically receive their own student profile and server-assigned demo residence/room. Returning profiles and requests are preserved. No manual linking or approval is required; never match by email or trust frontend IDs/roles. Staff assignment remains backend-only.
 - No startup/build DDL. Replit Publish handles production schema diffs. Never run legacy Drizzle push against these tables.
-- Deployment, real mapped-account walkthrough, physical phone, peer feedback, video and final tag remain pending until actually performed.
+- Deployment, real-account walkthrough, physical phone, peer feedback, video and final tag remain pending until actually performed.

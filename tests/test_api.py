@@ -220,7 +220,7 @@ def test_actual_migration_preserves_populated_rows(db):
     assert db.execute("SELECT count(*) AS n FROM requests WHERE priority IS NULL").fetchone()["n"] == 0
 
 
-def test_verified_unknown_identity_denied_and_state_consumed(client, db):
+def test_verified_new_identity_provisioned_and_state_consumed(client, db):
     private = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     now = int(time.time())
     claims = dict(sub="unprovisioned-sub", iss=auth.ISSUER, aud="test-client",
@@ -234,14 +234,17 @@ def test_verified_unknown_identity_denied_and_state_consumed(client, db):
     client.cookies.set("fixdesk_oidc", state)
     key_client = SimpleNamespace(get_signing_key_from_jwt=lambda value: SimpleNamespace(key=private.public_key()))
     response = SimpleNamespace(raise_for_status=lambda: None, json=lambda: {"id_token": token})
-    with patch.dict(os.environ, REPL_ID="test-client"), \
+    with patch.dict(os.environ, REPL_ID="test-client", PUBLIC_ORIGIN="http://localhost"), \
          patch.object(auth, "jwks_client", return_value=key_client), \
          patch.object(auth, "oidc_configuration", return_value={"token_endpoint": "https://provider.invalid/token"}), \
          patch.object(auth.httpx, "post", return_value=response):
-        result = client.get("/api/callback", params={"state": state, "code": "one-use-code"})
-        assert result.status_code == 403
-        assert db.execute("SELECT count(*) AS n FROM pending_identities").fetchone()["n"] == 1
+        result = client.get("/api/callback", params={"state": state, "code": "one-use-code"}, follow_redirects=False)
+        assert result.status_code == 303
+        assert result.headers["location"] == "/"
+        assert db.execute("SELECT count(*) AS n FROM pending_identities").fetchone()["n"] == 0
+        user = db.execute("SELECT * FROM users WHERE auth_subject=%s", (claims["sub"],)).fetchone()
+        assert user["role"] == "student" and user["room_id"] is not None
         assert db.execute("SELECT count(*) AS n FROM oidc_flows").fetchone()["n"] == 0
         # Browser-bound state must also match; a second callback cannot replay it.
         assert client.get("/api/callback", params={"state": state, "code": "again"}).status_code == 400
-    assert client.get("/api/me").status_code == 401
+    assert client.get("/api/me").json()["id"] == user["id"]
