@@ -10,11 +10,11 @@ The chosen forest-green midterm design and student → submit → confirmation �
 
 ## Links and honest release status
 
-- Live app: **PENDING user publishing**. The preview URL is not a submitted production URL.
+- Replit deployment URL: [https://fixdesk-final.replit.app](https://fixdesk-final.replit.app). Replit currently reports the deployment as password-protected and does not report a successful current build; the URL is real, but public live access and the latest release still need verification after republishing.
 - API docs: **`/docs`** (redirects to `/api/docs`) on the published host; public in preview now.
 - Demo video: **PENDING user recording**.
 - Real-provider account walkthrough and live multi-account/physical-phone verification: **PENDING**. A synthetic signed-identity browser isolation journey passed.
-- GitHub Issues, protected `main` and PRs: **PENDING**. The connected repository `TaryqLodge/fix-desk` has zero Issues/PRs and an unprotected `main`; this working tree has no GitHub remote. See [Git workflow](docs/git-workflow.md).
+- GitHub repository: [TaryqLodge/fix-desk](https://github.com/TaryqLodge/fix-desk). The local release has not yet been reconciled and pushed; Issues, branch protection and PR status will be recorded after they are actually created.
 - Peer review, instructor invitation, deadline/Option 1 confirmation and final tag: **PENDING**.
 
 ## Fresh clone: Replit (recommended)
@@ -56,6 +56,8 @@ pnpm run typecheck                        # all TypeScript packages, including N
 pnpm --filter @workspace/frontend build   # production Next.js build
 python scripts/export-openapi.py          # export FastAPI contract and regenerate clients
 ```
+
+GitHub Actions runs the test suite, workspace typecheck and Next.js production build on pull requests and pushes to `main`.
 
 Use `uv run --frozen python ...` in a clone where Python dependencies are not already on PATH. Tests create an isolated PostgreSQL schema **inside a rollback transaction for every test**, never change public application fixtures, and refuse a Replit production run. Signed-token tests use generated RSA keys; this is cryptographic verification, not evidence of a completed real-account OAuth walkthrough.
 
