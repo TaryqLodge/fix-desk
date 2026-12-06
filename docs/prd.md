@@ -10,6 +10,7 @@ The user's current infrastructure instruction supersedes Supabase/Vercel/Render 
 - Real OIDC sign-in with automatic student profiles and server-assigned demo residence/room after verification. Preserve returning profiles and requests; no manual linking or approval. Staff assignment remains backend-only.
 - Students list/search/filter only their own requests and view only their own history, even within the same residence.
 - Students submit trimmed title 1–80, description 1–500, valid category. Owner, room, residence and Submitted status are server-derived.
+- Students may delete only their own Submitted request; staff cannot delete requests. Existing request events remain retained and status history is removed with the request.
 - Staff list/search/filter only their residence, and advance Submitted → In progress → Resolved, one stage exactly. No backwards, skip, repeat or final changes. Lock the request row and atomically write status, history and event.
 - Cross-account detail/update IDs return 404; students cannot use staff actions.
 - Unresolved age ≥48 hours is flagged using UTC timestamps.
@@ -26,6 +27,7 @@ Public `/health`, `/api/health`, `/docs` and `/api/docs`. Application endpoints 
 | GET /requests | q, status, category_id; server-scoped list |
 | POST /requests | title, description, category_id; student only, 201 |
 | GET /requests/{id} | Scoped detail/history |
+| DELETE /requests/{id} | Owner-only deletion while Submitted; 204 |
 | PATCH /requests/{id}/status | Scoped staff, exact next stage; invalid 409 |
 | GET /analytics | Staff residence counts and mean resolution hours |
 | GET /settings/categories | Staff residence category defaults |

@@ -107,7 +107,8 @@ def main():
             print(json.dumps(evidence))
         elif args.action == "auth":
             migrate(db, "003_identity_events.sql")
-            print("Identity, session and PostgreSQL event schema applied")
+            migrate(db, "004_request_deletion_event.sql")
+            print("Identity, session, event and request-deletion schema applied")
         elif args.action == "counts":
             print(json.dumps(counts(db)))
         elif args.action == "map-user":

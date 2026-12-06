@@ -13,8 +13,8 @@ The chosen forest-green midterm design and student → submit → confirmation �
 - Live app: **PENDING user publishing**. The preview URL is not a submitted production URL.
 - API docs: **`/docs`** (redirects to `/api/docs`) on the published host; public in preview now.
 - Demo video: **PENDING user recording**.
-- Five real mapped demo identities and multi-account/physical-phone walkthrough: **PENDING**.
-- GitHub PRs: **PENDING**. The connected GitHub account returned 404 for the requested repository; no pushes or PRs are claimed. See [Git workflow](docs/git-workflow.md).
+- Real-provider account walkthrough and live multi-account/physical-phone verification: **PENDING**. A synthetic signed-identity browser isolation journey passed.
+- GitHub Issues, protected `main` and PRs: **PENDING**. The connected repository `TaryqLodge/fix-desk` has zero Issues/PRs and an unprotected `main`; this working tree has no GitHub remote. See [Git workflow](docs/git-workflow.md).
 - Peer review, instructor invitation, deadline/Option 1 confirmation and final tag: **PENDING**.
 
 ## Fresh clone: Replit (recommended)
@@ -89,7 +89,7 @@ docker compose exec backend python -m pytest tests -q
 
 Open `http://localhost:3000/login`; the Next.js server proxies `/api` internally to FastAPI. Local Docker does not bypass real identity verification. Local data persists in the named volume. `docker compose down` keeps data; **`docker compose down --volumes` deletes that local database**.
 
-`python scripts/verify-docker.py` builds and runs a uniquely named disposable stack with an internally generated temporary credential, tests the PostgreSQL migrations/API and production Next.js HTTP server, then deletes **only that disposable stack and its volume**. It never receives Replit database credentials. See [actual test evidence](docs/test-results.md) for the observed result.
+`python scripts/verify-docker.py` builds and runs a uniquely named disposable stack with an internally generated temporary credential, tests the PostgreSQL migrations/API and production Next.js HTTP server, verifies a request and status history survive restarting both app services, then deletes **only that disposable stack and its volume**. It never receives Replit database credentials. See [actual test evidence](docs/test-results.md) for the observed result.
 
 ## Publishing
 

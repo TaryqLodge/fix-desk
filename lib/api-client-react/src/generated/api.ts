@@ -936,6 +936,80 @@ export function useRequestDetailApiRequestsRequestIdGet<TData = Awaited<ReturnTy
 
 
 
+export const getDeleteRequestApiRequestsRequestIdDeleteUrl = (requestId: number,) => {
+
+
+
+
+  return `/api/requests/${requestId}`
+}
+
+/**
+ * @summary Delete Request
+ */
+export const deleteRequestApiRequestsRequestIdDelete = async (requestId: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteRequestApiRequestsRequestIdDeleteUrl(requestId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteRequestApiRequestsRequestIdDeleteMutationKey = () => ['deleteRequestApiRequestsRequestIdDelete'] as const;
+
+export const getDeleteRequestApiRequestsRequestIdDeleteMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRequestApiRequestsRequestIdDelete>>, TError,DeleteRequestApiRequestsRequestIdDeleteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteRequestApiRequestsRequestIdDelete>>, TError,DeleteRequestApiRequestsRequestIdDeleteMutationVariables, TContext> => {
+
+const mutationKey = getDeleteRequestApiRequestsRequestIdDeleteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteRequestApiRequestsRequestIdDelete>>, DeleteRequestApiRequestsRequestIdDeleteMutationVariables> = (props) => {
+          const {requestId} = props ?? {};
+
+          return  deleteRequestApiRequestsRequestIdDelete(requestId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteRequestApiRequestsRequestIdDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRequestApiRequestsRequestIdDelete>>>
+
+    export type DeleteRequestApiRequestsRequestIdDeleteMutationError = ErrorType<HTTPValidationError>
+    export type DeleteRequestApiRequestsRequestIdDeleteMutationVariables = {requestId: number}
+
+    /**
+ * @summary Delete Request
+ */
+export const useDeleteRequestApiRequestsRequestIdDelete = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRequestApiRequestsRequestIdDelete>>, TError,DeleteRequestApiRequestsRequestIdDeleteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteRequestApiRequestsRequestIdDelete>>,
+        TError,
+        DeleteRequestApiRequestsRequestIdDeleteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteRequestApiRequestsRequestIdDeleteMutationOptions(options), queryClient);
+    }
+
 export const getChangeStatusApiRequestsRequestIdStatusPatchUrl = (requestId: number,) => {
 
 

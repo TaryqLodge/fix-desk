@@ -54,6 +54,34 @@ def test_own_access_and_student_same_residence_isolation(login):
         assert c.patch(f"/api/requests/{rid}/status", json={"status": "In progress"}).status_code == 404
 
 
+def test_request_crud_delete_is_owner_scoped_and_audited(login, db):
+    student = login(1001)
+    created = student.post("/api/requests", json={
+        "title": "CRUD delete", "description": "Test only", "category_id": 1,
+    })
+    assert created.status_code == 201
+    request_id = created.json()["id"]
+    assert student.get(f"/api/requests/{request_id}").status_code == 200
+    assert student.post("/api/events", json={
+        "name": "request_detail_view", "request_id": request_id,
+    }).status_code == 201
+    assert student.delete("/api/requests/10002").status_code == 404
+    assert login(1000).delete(f"/api/requests/{request_id}").status_code == 403
+    assert login(1002).delete(f"/api/requests/{request_id}").status_code == 404
+    student = login(1001)
+    assert student.delete(f"/api/requests/{request_id}").status_code == 204
+    assert student.get(f"/api/requests/{request_id}").status_code == 404
+    assert all(row["id"] != request_id for row in student.get("/api/requests").json())
+    assert db.execute("SELECT count(*) AS n FROM status_history WHERE request_id=%s",
+                      (request_id,)).fetchone()["n"] == 0
+    events = db.execute("SELECT name,request_id FROM events WHERE user_id=1001 ORDER BY id").fetchall()
+    assert events[-2:] == [
+        {"name": "request_detail_view", "request_id": None},
+        {"name": "request_deleted", "request_id": None},
+    ]
+    assert login(1002).delete("/api/requests/10002").status_code == 409
+
+
 def test_staff_cross_residence_list_detail_update(login):
     c = login(1000)
     rows = c.get("/api/requests").json()

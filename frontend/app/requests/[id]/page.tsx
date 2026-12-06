@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AlertTriangle, ArrowLeft, ArrowRight } from 'lucide-react';
 import { api, ApiError, fmtDate, nextStatus, reqCode, type Me, type ReqDetail } from '@/lib/api';
@@ -9,6 +9,7 @@ import { CatIcon, Empty, ErrorState, Guard, Progress, Skeleton, StatusPill, useT
 
 function Details({ id, me }: { id: number; me: Me }) {
   useTitle(`Request ${reqCode(id)}`);
+  const router = useRouter();
   const { epoch } = useSession();
   const staff = me.role === 'staff';
   const back = staff ? '/staff' : '/';
@@ -16,6 +17,7 @@ function Details({ id, me }: { id: number; me: Me }) {
   const [notFound, setNotFound] = useState(false);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const q = useLive<ReqDetail>(async () => {
     try { const d = await api.get(id); setNotFound(false); return d; }
     catch (e) { if (e instanceof ApiError && e.status === 404) setNotFound(true); throw e; }
@@ -35,6 +37,18 @@ function Details({ id, me }: { id: number; me: Me }) {
     catch (e) { setMsg(e instanceof Error ? e.message : 'Could not update status.'); q.refresh(true); }
     finally { setBusy(false); }
   };
+  const remove = async () => {
+    if (deleting || !window.confirm('Delete this unstarted request? This can’t be undone.')) return;
+    setDeleting(true); setMsg('');
+    try {
+      await api.delete(id);
+      router.replace(back);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'Could not delete this request.');
+      q.refresh(true);
+      setDeleting(false);
+    }
+  };
   return (
     <div style={{ maxWidth: '56rem', margin: '0 auto' }}>
       <Link href={back} data-testid="link-back" className="back"><ArrowLeft width={16} height={16} />{staff ? 'Staff dashboard' : 'My requests'}</Link>
@@ -48,6 +62,12 @@ function Details({ id, me }: { id: number; me: Me }) {
             {r.late && <span className="pill pill-late"><AlertTriangle width={12} height={12} />Open over 48h</span>}
           </div>
           <p className="mt6 pre break">{r.description}</p>
+          {!staff && r.status === 'Submitted' && (
+            <button data-testid="button-delete-request" className="btn btn-ghost mt4" disabled={deleting} onClick={remove}>
+              {deleting ? 'Deleting…' : 'Delete unstarted request'}
+            </button>
+          )}
+          {msg && !staff && <p role="alert" className="small danger-text mt2">{msg}</p>}
           <dl className="dl card card-sm mt6" style={{ margin: '1.5rem 0 0' }}>
             <div><dt>Room</dt><dd>{r.room_label ?? '-'}</dd></div>
             <div><dt>Reported</dt><dd>{fmtDate(r.created_at, true)}</dd></div>

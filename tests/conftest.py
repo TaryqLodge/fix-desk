@@ -31,7 +31,7 @@ def db():
         conn.execute("SET LOCAL TIME ZONE 'UTC'")
         conn.execute((ROOT / "backend/migrations/001_initial.sql").read_text())
         conn.execute((ROOT / "backend/seed.sql").read_text().replace("BEGIN;", "").replace("COMMIT;", ""))
-        for migration in ("002_priority.sql", "003_identity_events.sql"):
+        for migration in ("002_priority.sql", "003_identity_events.sql", "004_request_deletion_event.sql"):
             conn.execute((ROOT / "backend/migrations" / migration).read_text())
         for table in ("residences", "rooms", "users", "categories", "requests", "status_history"):
             conn.execute(f"SELECT setval(pg_get_serial_sequence('{table}','id'),(SELECT max(id) FROM {table}),true)")

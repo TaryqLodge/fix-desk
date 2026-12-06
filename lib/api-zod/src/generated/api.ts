@@ -93,6 +93,16 @@ export const RequestDetailApiRequestsRequestIdGetResponse = zod.unknown()
 
 
 /**
+ * @summary Delete Request
+ */
+export const DeleteRequestApiRequestsRequestIdDeleteParams = zod.object({
+  "request_id": zod.coerce.number().int()
+})
+
+export const DeleteRequestApiRequestsRequestIdDeleteResponse = zod.void()
+
+
+/**
  * @summary Change Status
  */
 export const ChangeStatusApiRequestsRequestIdStatusPatchParams = zod.object({

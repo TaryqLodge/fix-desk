@@ -12,12 +12,13 @@ Browser calls use same-origin `/api` with credentials. No browser database acces
 - `GET /api/requests?q=&status=&category_id=`: array of Request below, always scoped server-side.
 - `POST /api/requests`: `{title,description,category_id:number}`; student only; returns Request (201).
 - `GET /api/requests/{id}`: Request plus `history:History[]`. Out of scope 404.
+- `DELETE /api/requests/{id}`: student may delete their own `Submitted` request; returns 204. Foreign IDs 404, staff 403, and already-started requests 409. Requires CSRF.
 - `PATCH /api/requests/{id}/status`: `{status:"In progress"|"Resolved"|"Submitted"}`; staff only, next stage exactly. Returns Request with history. Conflict 409.
 - `GET /api/analytics`: staff only `{submitted:number,in_progress:number,resolved:number,total:number,mean_resolution_hours:number|null}`.
 - `GET /api/settings/categories`: staff only array `{category_id:number,name:string,default_priority:"low"|"normal"|"high"}`.
 - `PATCH /api/settings/categories/{category_id}`: `{default_priority:"low"|"normal"|"high"}`; returns the updated setting. New requests only.
 - `GET /api/exports/open.csv`: authenticated staff-only CSV attachment; same-origin download link.
-- `POST /api/events`: `{name:"dashboard_view"|"request_detail_view",request_id?:number}`; own scope verified; returns `{recorded:true}`. Creation, transition, setting and export events are recorded server-side automatically.
+- `POST /api/events`: `{name:"dashboard_view"|"request_detail_view",request_id?:number}`; own scope verified; returns `{recorded:true}`. Creation, transition, setting, export and deletion events are recorded server-side automatically.
 - `/api/docs` and `/docs`: public interactive FastAPI documentation.
 
 Request: `{id,user_id,category_id,title,description,status,created_at,priority,category,room_label,residence_id,late}`. `late:boolean` is unresolved UTC age >=48 hours. IDs numeric. `status` Submitted/In progress/Resolved, priority low/normal/high. Dates ISO UTC strings. No author email exposed in request results.

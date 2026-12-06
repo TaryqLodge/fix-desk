@@ -71,6 +71,7 @@ export const api = {
   requests: (f: { q: string; status: string; category_id: string }) => request<Req[]>(`/api/requests${qs(f)}`),
   create: (b: { title: string; description: string; category_id: number }) => request<Req>('/api/requests', { method: 'POST', body: b }),
   get: (id: number) => request<ReqDetail>(`/api/requests/${id}`),
+  delete: (id: number) => request<void>(`/api/requests/${id}`, { method: 'DELETE' }),
   setStatus: (id: number, status: Status) => request<ReqDetail>(`/api/requests/${id}/status`, { method: 'PATCH', body: { status } }),
   analytics: () => request<Analytics>('/api/analytics'),
   settings: () => request<CategorySetting[]>('/api/settings/categories'),

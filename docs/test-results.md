@@ -6,14 +6,14 @@
 - `python -m unittest discover -s tests -v`: **8 passed**, original seed tests unchanged. These original tests use SQLite solely for deterministic fixture validation, not as the runtime database.
 - `python -m backend.manage snapshot --development`: recorded real 100-row count and original-column SHA256 into `docs/schema.md` **before** migration 002; expectation committed before executing DDL.
 - `python -m backend.manage priority --development`: **100 before/after; identical original-column hash; 100 normal priorities, 0 nulls**. No drop or reseed between snapshot and alteration. See `migration-evidence.json`.
-- `python -m backend.manage auth --development`: identity/session/event tables applied.
-- `pnpm test`: **37 passed** (8 original seed tests + 29 PostgreSQL/API/identity/migration cases), 1 upstream Starlette/httpx deprecation warning, 8.05 seconds in the observed run.
+- `python -m backend.manage auth --development`: migrations 003–004 applied identity, sessions, events and request-deletion audit support.
+- `pnpm test`: **56 passed**, 1 upstream Starlette/httpx deprecation warning, 12.68 seconds in the observed run. Includes original seed tests and PostgreSQL/API/auth/CRUD/migration cases.
 - `pnpm run typecheck`: passed for all five checked workspace packages, including Next.js, after integration fixes.
 - The frontend implementation's `pnpm --filter @workspace/frontend run build`: passed.
 - Through the actual shared proxy: `/api/health` **200** with connected database; `/api/me` **401** without a session.
 - Real provider discovery at `https://replit.com/oidc/.well-known/openid-configuration` succeeded. Advertised signing algorithms RS256/PS256 are supported by FastAPI verification. This is provider connectivity, **not** proof of a completed human login.
 - Actual `/api/login` returned **302** to replit.com with **S256 PKCE**, state and nonce, and `/api/callback` redirect path. No tokens were logged.
-- Mobile-sized screenshot at **375×812** showed the public login page rendering correctly. No signed-in UI screenshot is claimed.
+- Mobile-sized screenshot at **375×812** showed the public login page rendering correctly. The signed synthetic browser journey screenshots are described below.
 
 ## Automated coverage
 
@@ -29,20 +29,22 @@ Tests use actual PostgreSQL schemas and rollback transactions, not a SQLite API 
 - Started PostgreSQL 16, FastAPI and Next.js through Docker Compose; all services became healthy.
 - Ran initial seed, pre-migration snapshot, actual populated priority migration and auth schema in the disposable PostgreSQL container.
 - Observed the same **100 original requests/hash preserved, 100 normal priorities, zero nulls**.
-- Ran **37 tests passed**, 1 upstream deprecation warning, **6.14 seconds** inside the backend container.
-- Actual container HTTP: Next.js `/login` **200**, FastAPI health **200**, frontend-proxied unauthenticated `/api/me` **401**.
+- Ran **56 tests passed**, 1 upstream deprecation warning, **9.91 seconds** inside the backend container.
+- Actual container HTTP: Next.js `/login` **200**, Next.js-proxied FastAPI→PostgreSQL `/api/health` **200**, frontend-proxied unauthenticated `/api/me` **401**.
+- Created a disposable request and status-history row, restarted frontend and backend while PostgreSQL remained running, and verified both records persisted.
 - Removed only the uniquely named verification containers, network and disposable volume. No Replit database credentials or application rows were used.
-- Full build/execution output is retained in ignored `generated-artifacts/docker-verification.log`.
+- Full final build/execution output is retained in ignored `generated-artifacts/final-docker-audit.log`.
 
 The migration tool's snapshot environment label originally defaulted to “Replit development PostgreSQL” inside the Docker run. Compose now explicitly sets the evidence label to “Docker local PostgreSQL”; this reporting-only correction does not change the observed database execution.
 
 ## Automatic first-login profiles — 2026-12-06
 
-- `pnpm test`: **55 passed**, 1 upstream deprecation warning, 12.64 seconds in the final observed run.
+- `pnpm test`: **56 passed**, 1 upstream deprecation warning, 12.68 seconds in the final observed run.
 - Added complete server login/callback/session tests using real RSA-signed tokens and rollback-isolated PostgreSQL.
 - Verified first-login student assignment, server-owned residence/room, ignored staff claims, returning profile/request preservation, logout invalidation, two newly provisioned accounts isolated within the same residence, all five existing assessment profiles retained, email-collision takeover prevention, previously pending identities admitted, all five failed identity checks preventing provisioning, and an empty installation receiving a demo room.
-- The earlier signed-unmapped-denial requirement was explicitly replaced by the user's automatic student-provisioning requirement. No UI files or schema migrations were changed for this revision.
+- The earlier signed-unmapped-denial requirement was explicitly replaced by the user's automatic student-provisioning requirement.
 - Native browser-test setup exposed a trailing-slash issuer URL mismatch. Discovery URL construction now avoids a double slash, while issuer equality remains exact. Two regression cases cover canonical trailing-slash discovery and rejection of a different advertised issuer.
+- CRUD audit added owner-only deletion for a student's own Submitted request. A PostgreSQL event records deletion; prior request events are retained with nullable request references, and status-history rows are removed with the deleted request. Regression coverage confirms foreign/staff/started requests cannot be deleted.
 ### Browser login journey — passed
 
 Used the native authentication testing harness with fresh synthetic identities and the real browser `/login` → `/api/login` → `/api/callback` journey. The trusted server test issuer supplied signed identities; identity verification was not bypassed. No real-person credentials were entered.
@@ -63,4 +65,4 @@ Captured signed-in screenshots for both accounts. Restored the default native is
 - Phone verification (authentication is not bypassed).
 - Physical-phone usability target and peer review.
 - Production publishing and live `/docs`/database checks.
-- GitHub pushes/PRs, video and final tag.
+- GitHub Issues, protected `main`, pushed PRs/reviews, video and final tag.

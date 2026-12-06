@@ -141,6 +141,22 @@ def request_detail(request_id: int, user=Depends(current_user), db=database):
     return detail(db, user, request_id)
 
 
+@api.delete("/requests/{request_id}", status_code=204)
+def delete_request(request_id: int, user=Depends(current_user), db=database):
+    row = scoped_request(db, user, request_id, lock=True)
+    if user["role"] != "student":
+        raise HTTPException(403, "Only students can delete their own requests")
+    if row["status"] != "Submitted":
+        raise HTTPException(409, "Only unstarted requests can be deleted")
+    # Keep prior event rows and the deletion event, but detach their optional FK.
+    # Status history is removed with the request; status changes are never erasable.
+    db.execute("UPDATE events SET request_id=NULL WHERE request_id=%s", (request_id,))
+    db.execute("DELETE FROM status_history WHERE request_id=%s", (request_id,))
+    db.execute("DELETE FROM requests WHERE id=%s", (request_id,))
+    record(db, user, "request_deleted")
+    return Response(status_code=204)
+
+
 @api.patch("/requests/{request_id}/status")
 def change_status(request_id: int, body: ChangeStatus, user=Depends(current_user), db=database):
     row = scoped_request(db, user, request_id, lock=True)

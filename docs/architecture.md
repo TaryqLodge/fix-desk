@@ -23,3 +23,5 @@ The browser never receives the PostgreSQL connection string or OIDC token. Sessi
 Replit Publish runs production Next.js and Uvicorn services. Database schema synchronization is the Publish flow, not startup-time SQL. Docker Compose provides local PostgreSQL plus the same two runtime processes on an isolated network; only the frontend is exposed.
 
 `architecture.svg` remains the **original midterm sketch**, not a claim about the final infrastructure. The old Vite/Express source is retained but not used by active Fixdesk services.
+
+See [`database-schema.md`](database-schema.md) for the current PostgreSQL ER diagram, verified against `information_schema` and the versioned migrations.

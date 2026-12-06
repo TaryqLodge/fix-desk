@@ -175,7 +175,8 @@ def test_empty_installation_gets_demo_assignment(sign_in, client, db):
     root = Path(__file__).resolve().parents[1]
     db.execute("CREATE SCHEMA empty_installation")
     db.execute("SET LOCAL search_path TO empty_installation,public")
-    for filename in ("001_initial.sql", "002_priority.sql", "003_identity_events.sql"):
+    for filename in ("001_initial.sql", "002_priority.sql", "003_identity_events.sql",
+                     "004_request_deletion_event.sql"):
         db.execute((root / "backend/migrations" / filename).read_text())
     assert sign_in("first-ever-user").status_code == 303
     me = client.get("/api/me").json()

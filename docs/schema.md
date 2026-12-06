@@ -13,9 +13,15 @@ Database: Replit development PostgreSQL. Original final-kit schema instructions 
 
 ## Relationships and deployment
 
-Initial migration creates six linked domain tables. A composite room/residence foreign key enforces room scope. Identity columns generate IDs above the preserved seed maximum. Auth subjects are unique opaque Replit subjects; verified first-time subjects receive new student profiles automatically, while existing profiles are retained. Sessions, one-use OIDC state and events are PostgreSQL-backed. Category defaults are keyed by residence/category and affect new requests only. This login revision requires no schema change.
+Initial migration creates six linked domain tables. A composite room/residence foreign key enforces room scope. Identity columns generate IDs above the preserved seed maximum. Auth subjects are unique opaque Replit subjects; verified first-time subjects receive new student profiles automatically, while existing profiles are retained. Sessions, one-use OIDC state and events are PostgreSQL-backed. Category defaults are keyed by residence/category and affect new requests only. Migration 004 adds the request-deletion audit event. See the current ERD below.
 
 Development migration commands are explicit, never startup/build hooks. Replit Publish applies the development-to-production schema diff; do not run this development migration tool against production.
+
+## Current database diagram
+
+The diagram shows all 12 current public tables, keys and relationships, including the migration registry and OIDC/event tables. See [`database-schema.md`](database-schema.md). The older `architecture.svg` is a preserved midterm sketch, not the database ERD.
+
+Migration 004 extends the allowed event names to retain student request-deletion events; it does not alter existing request rows.
 
 ## Observed AFTER migration 002
 
