@@ -64,12 +64,18 @@ Captured signed-in screenshots for both accounts. Restored the default native is
 - The workflow ran the maintained test command, workspace typecheck and Next.js production build.
 - This is automated CI evidence only; the later history updates record the successful run without changing application code. The PR still has no independent human approval and has not been merged.
 
+## Replit deployment — 2026-12-06
+
+- `getDeploymentInfo` reports the app deployed at [https://fixdesk-final.replit.app](https://fixdesk-final.replit.app), autoscale, with a successful current build and `password` visibility.
+- An unauthenticated `HEAD /login` request returned **307** to Replit Shield. The production app therefore is not anonymously accessible; no password was requested or handled.
+- The production schema diff could not be independently inspected in this agent session; Replit reports that production database access requires an authenticated user. Review the schema diff in the Replit Publishing interface before treating the production data state as verified.
+
 ## Still pending — not claimed
 
 - Real-provider account walkthrough after the automatic-provisioning change.
 - Real-person multi-account isolation through screens/direct URLs/API.
 - Phone verification (authentication is not bypassed).
 - Physical-phone usability target and peer review.
-- Republish and verify live `/docs`, production schema, sign-in and two-account isolation. Replit currently reports the existing deployment password-protected with no successful current build.
+- Verify live `/docs`, production schema, sign-in and two-account isolation with the intended reviewer access.
 - Independent human approval and merge of PR #7.
 - Required demo video and final tag.

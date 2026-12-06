@@ -50,7 +50,7 @@ Additional controls tested: missing/expired session 401, CSRF, role-specific ope
 
 1. Wait for the `test` check on [PR #7](https://github.com/TaryqLodge/fix-desk/pull/7), obtain an independent human review, and merge only after both pass.
 2. Perform a real Replit-provider sign-in and reviewer-led acceptance; verify the intended assessment student/staff identities. Synthetic test identities are not real assessment accounts.
-3. Re-review the production schema diff and publish through Replit. The deployment URL is [https://fixdesk-final.replit.app](https://fixdesk-final.replit.app); current metadata reports password protection and no successful current build. Verify production schema, login, two-account isolation, mobile layout and deployed health after republishing.
+3. Review the production schema diff in Replit Publishing and decide whether assessment reviewers need public access. The deployment URL is [https://fixdesk-final.replit.app](https://fixdesk-final.replit.app); Replit reports a successful build but password visibility, and unauthenticated `/login` redirects to Replit Shield. Verify production schema, login, two-account isolation and mobile layout with the intended reviewer access.
 4. Complete any required peer/instructor feedback, physical-phone check, demo video, and final README/release evidence.
 
-**Overall:** the core application and Docker/database/security checks pass locally. The external GitHub workflow, human/live acceptance and publication are not complete, so this audit does **not** claim the submission is fully complete.
+**Overall:** the core application and Docker/database/security checks pass locally; GitHub CI passed, six Issues exist, `main` is protected, and a successful Replit deployment build exists. PR approval/merge, reviewer access, production schema review and real-user/live acceptance remain outstanding, so this audit does **not** claim the submission is fully complete.

@@ -10,7 +10,7 @@ The chosen forest-green midterm design and student → submit → confirmation �
 
 ## Links and honest release status
 
-- Replit deployment URL: [https://fixdesk-final.replit.app](https://fixdesk-final.replit.app). Replit confirms this deployment exists, but currently reports password protection and no successful current build. Republish and verify access before treating it as a working public release.
+- Published Replit URL: [https://fixdesk-final.replit.app](https://fixdesk-final.replit.app). Replit reports a successful build, but visibility is password-protected; an unauthenticated `/login` request redirects to Replit Shield. Public reviewer access and real-account acceptance are not verified.
 - API docs: **`/docs`** (redirects to `/api/docs`) on the published host; public in preview now.
 - Demo video: **PENDING user recording**.
 - Real-provider account walkthrough and live multi-account/physical-phone verification: **PENDING**. A synthetic signed-identity browser isolation journey passed.
@@ -96,7 +96,7 @@ Open `http://localhost:3000/login`; the Next.js server proxies `/api` internally
 
 ## Publishing
 
-See [Replit publishing instructions](docs/publishing.md). Both active artifact services have production commands configured. Replit currently reports the deployment as password-protected with no successful current build; review the database schema diff and publishing estimate, republish, and verify live `/docs`, real sign-in, two-account isolation, mobile layout and deployed health before treating the assignment as released. No schema writes occur in a build/start command.
+See [Replit publishing instructions](docs/publishing.md). Both active artifact services have production commands configured. The current deployment build succeeded, but password visibility blocks anonymous reviewer access. The production schema diff could not be independently inspected in this agent session; verify it in Replit Publishing along with live `/docs`, real sign-in, two-account isolation, mobile layout and deployed health. No schema writes occur in a build/start command.
 
 ## Reuse, AI tools and limitations
 
