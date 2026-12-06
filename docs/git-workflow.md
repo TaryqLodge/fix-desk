@@ -1,9 +1,22 @@
-# GitHub status and exact commands
+# GitHub status and reconciliation evidence
 
-The connected account's repository `TaryqLodge/fix-desk` exists and describes the CS102 midterm prototype. Read-only GitHub API audit on 2026-12-06: default branch `main`, **unprotected**, zero Issues, zero PRs. The local working tree has no GitHub `origin`; its `ticket/*` branches/commits are local only. The earlier lookup of the guessed name `cs102-final-taryq-lodge` returned 404. No repository was created, pushed or changed on GitHub.
+The existing target is `TaryqLodge/fix-desk` (public, default branch `main`). Its original GitHub history was fetched and preserved. A separate `submission/fixdesk-academic` branch was built from the tested local release, then a two-parent merge commit recorded both histories. The candidate tree contains every path from the original GitHub `main`; the remote branch itself was not rewritten. No force push was used.
 
-Do not push the local branch stack to `TaryqLodge/fix-desk` until confirming it is the intended final-submission target and reconciling the different local and remote `main` histories. Keep the existing repository; do not create a duplicate or overwrite a team repository. After repository/history confirmation, create the required Issues, protect `main`, open PRs from tested branches, and obtain independent reviews.
+The branch was pushed and [PR #7](https://github.com/TaryqLodge/fix-desk/pull/7) is open. It contains the final code, docs, tests, `docs/rubric-audit.md`, and `.github/workflows/test.yml`. Local verification before submission: `pnpm test` (56 passed), `pnpm run typecheck`, and the Next.js production build all passed. The PR still requires an actual GitHub Actions run and one independent human approval; neither is claimed complete.
 
-Local ticket branch boundaries are work organization, not a claim that matching PRs exist or that each intermediate branch is a deployable final app.
+Six Issues were created from `docs/backlog.md`:
 
-The final tag remains pending until the reviewed changes are merged into the intended repository, live review and video are complete, and the README contains the actual submission evidence. Because the local and GitHub `main` histories differ, reconcile them first; do not assume a fast-forward or push.
+| Ticket | Issue | State | Reason |
+|---|---|---|---|
+| 1 — PostgreSQL schema and fixtures | [#1](https://github.com/TaryqLodge/fix-desk/issues/1) | Closed | Development schema/fixture implementation complete; no remaining work listed for this ticket. |
+| 2 — Authentication and isolation | [#2](https://github.com/TaryqLodge/fix-desk/issues/2) | Open | Real-provider and live two-account acceptance remain. |
+| 3 — Request API and workflow | [#3](https://github.com/TaryqLodge/fix-desk/issues/3) | Open | Live-provider acceptance remains. |
+| 4 — Next.js UI | [#4](https://github.com/TaryqLodge/fix-desk/issues/4) | Open | Signed-in human and physical-phone checks remain. |
+| 5 — Populated migration/extras | [#5](https://github.com/TaryqLodge/fix-desk/issues/5) | Open | Production scoped-account verification remains. |
+| 6 — Release | [#6](https://github.com/TaryqLodge/fix-desk/issues/6) | Open | PR review/merge, working deployment, real identity checks, and remaining submission evidence are pending. |
+
+GitHub reports `main` protected. The protection requires a pull request, one approving review, and the `test` status check; it enforces protection for administrators and disallows force pushes and branch deletion. `.github/workflows/test.yml` runs tests, typecheck and Next.js build on pull requests and pushes to `main`. The remote workflow result must be checked on PR #7 before merge.
+
+The branch `backup/pre-finalize-ticket6` keeps the original local release commit available. Local ticket branches are work history, not claims that corresponding pull requests existed.
+
+No review, merge, real-user acceptance, successful public deployment, or final tag is claimed. Do not merge PR #7 until its check passes and an independent human review is recorded.

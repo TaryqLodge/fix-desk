@@ -10,7 +10,7 @@ Audit date: 2026-12-06. Evidence below is from the current source, Replit develo
 | Frontend/backend round trip | **Passed in Docker.** The production Next.js server proxied `/api/health` to FastAPI and PostgreSQL (200, connected). The proxied anonymous `/api/me` returned the expected 401. |
 | Deliberately invalid request | **Passed by API tests.** `tests/test_api.py::test_specific_invalid_create_fields` sends malformed/extra/forged create fields; backend rejects them with 422. This is an authenticated API test, not the unauthenticated curl check. |
 | Acceptance check | **Browser journey passed with synthetic signed OIDC test identities:** first login, create/read after reload, logout, second-account isolation, and returning-account data retention. This is not a human provider login or instructor acceptance. The new delete action has API tests but has not had a separate interactive human review. |
-| Permission log and commit history | `docs/access-matrix.md`, `docs/build-log.md`, `docs/test-results.md`; local staged ticket history is visible via `git log --oneline --all`. These local commits are not pushed to GitHub. |
+| Permission log and commit history | `docs/access-matrix.md`, `docs/build-log.md`, `docs/test-results.md`; local ticket history and the reconciled merge are pushed on [PR #7](https://github.com/TaryqLodge/fix-desk/pull/7). The PR is open and unreviewed. |
 
 Docker evidence from the final run: both images built; PostgreSQL migrations and **56 tests passed**; `/login` returned 200; frontend-proxied PostgreSQL health returned 200; app services restarted and a request plus status history remained in the named PostgreSQL volume. The script removed only its uniquely named disposable stack and volume. Output: ignored `generated-artifacts/final-docker-audit.log`.
 
@@ -41,16 +41,16 @@ Additional controls tested: missing/expired session 401, CSRF, role-specific ope
 
 | Requirement | Result and evidence |
 |---|---|
-| GitHub Issues backlog | **Outstanding.** Connected repository `TaryqLodge/fix-desk` currently has no Issues. The project has a local backlog at `docs/backlog.md`. |
-| Protected `main` | **Not met.** GitHub API reports `main` is unprotected. |
-| Tested/reviewed pull requests | **Outstanding.** GitHub has zero pull requests. Current work is on local `ticket/6-release`; there is no GitHub origin configured. Local automated tests do not count as an independent PR review. |
+| GitHub Issues backlog | **Created.** Issues [#1–#6](https://github.com/TaryqLodge/fix-desk/issues) reflect the six local backlog tickets. #1 is closed as development implementation complete; #2–#6 remain open because human/live acceptance or release work remains. |
+| Protected `main` | **Enabled.** GitHub confirms `main` requires a PR, one approving review and passing `test` status; administrators are included; force pushes and deletions are disabled. |
+| Tested/reviewed pull requests | **PR #7 open.** It contains the submission branch with local verification results in its description. `.github/workflows/test.yml` runs on PRs. Local checks pass, but the GitHub Actions result and independent human review remain pending; the PR is not merged. |
 | Persistent events | **Passed.** PostgreSQL `events` records login, request creation, status changes, category-default changes, exports, and dashboard/detail views. `tests/test_api.py` verifies database writes and account scope; Docker uses persistent PostgreSQL volume storage. Request deletion detaches earlier request events and records `request_deleted`. |
 
 ## Outstanding manual submission steps
 
-1. Create/confirm the GitHub Issues backlog, push the intended branch history to the right repository, protect `main`, and open PRs. Obtain actual independent reviews and preserve their evidence.
-2. Perform a real Replit-provider sign-in and reviewer-led acceptance; verify the intended assessment student/staff identities and live publishing behavior. Synthetic test identities are not real assessment accounts.
-3. Review and publish through Replit, then verify the production schema, login, two-account isolation, mobile layout and deployed health.
+1. Wait for the `test` check on [PR #7](https://github.com/TaryqLodge/fix-desk/pull/7), obtain an independent human review, and merge only after both pass.
+2. Perform a real Replit-provider sign-in and reviewer-led acceptance; verify the intended assessment student/staff identities. Synthetic test identities are not real assessment accounts.
+3. Re-review the production schema diff and publish through Replit. The deployment URL is [https://fixdesk-final.replit.app](https://fixdesk-final.replit.app); current metadata reports password protection and no successful current build. Verify production schema, login, two-account isolation, mobile layout and deployed health after republishing.
 4. Complete any required peer/instructor feedback, physical-phone check, demo video, and final README/release evidence.
 
 **Overall:** the core application and Docker/database/security checks pass locally. The external GitHub workflow, human/live acceptance and publication are not complete, so this audit does **not** claim the submission is fully complete.

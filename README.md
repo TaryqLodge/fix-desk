@@ -10,11 +10,12 @@ The chosen forest-green midterm design and student → submit → confirmation �
 
 ## Links and honest release status
 
-- Replit deployment URL: [https://fixdesk-final.replit.app](https://fixdesk-final.replit.app). Replit currently reports the deployment as password-protected and does not report a successful current build; the URL is real, but public live access and the latest release still need verification after republishing.
+- Replit deployment URL: [https://fixdesk-final.replit.app](https://fixdesk-final.replit.app). Replit confirms this deployment exists, but currently reports password protection and no successful current build. Republish and verify access before treating it as a working public release.
 - API docs: **`/docs`** (redirects to `/api/docs`) on the published host; public in preview now.
 - Demo video: **PENDING user recording**.
 - Real-provider account walkthrough and live multi-account/physical-phone verification: **PENDING**. A synthetic signed-identity browser isolation journey passed.
-- GitHub repository: [TaryqLodge/fix-desk](https://github.com/TaryqLodge/fix-desk). The local release has not yet been reconciled and pushed; Issues, branch protection and PR status will be recorded after they are actually created.
+- GitHub repository: [TaryqLodge/fix-desk](https://github.com/TaryqLodge/fix-desk). [Submission PR #7](https://github.com/TaryqLodge/fix-desk/pull/7) is open and awaiting its automated check and an independent human approval; it has not been merged. The six backlog issues are [#1–#6](https://github.com/TaryqLodge/fix-desk/issues); #1 is closed as implemented, and #2–#6 remain open for acceptance/release work.
+- `main` is protected: PR required, one approving review, passing `test` check, no force pushes or deletion. CI is configured in `.github/workflows/test.yml`; its GitHub run is pending verification.
 - Peer review, instructor invitation, deadline/Option 1 confirmation and final tag: **PENDING**.
 
 ## Fresh clone: Replit (recommended)
@@ -95,7 +96,7 @@ Open `http://localhost:3000/login`; the Next.js server proxies `/api` internally
 
 ## Publishing
 
-See [Replit publishing instructions](docs/publishing.md). Both active artifact services have production commands configured. The user must review the database schema diff and publishing estimate and click Publish. No schema writes occur in a build/start command. Verify live `/docs`, real sign-in, two-account and cross-residence isolation, and mobile flows before treating the assignment as released.
+See [Replit publishing instructions](docs/publishing.md). Both active artifact services have production commands configured. Replit currently reports the deployment as password-protected with no successful current build; review the database schema diff and publishing estimate, republish, and verify live `/docs`, real sign-in, two-account isolation, mobile layout and deployed health before treating the assignment as released. No schema writes occur in a build/start command.
 
 ## Reuse, AI tools and limitations
 
