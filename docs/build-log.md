@@ -12,3 +12,13 @@
 8. Connected GitHub repository lookup returned 404. Recorded exact commands instead of claiming pushes/PRs. Production metadata reports not published. No final tag or demo video was created.
 
 No real account walkthrough, peer feedback, physical-phone check, instructor approval or live URL is claimed.
+
+## 2026-12-06 — assessment sign-in diagnosis
+
+- User requested two student demo accounts and one staff account, without residence-office onboarding; real identity verification and isolation remain mandatory.
+- No verified identity had completed the callback; no real demo identity was mapped. No accounts or passwords were invented.
+- Browser diagnosis reached the real provider authorization page. In an embedded frame it displayed a preview-specific account restriction; top-level navigation displayed the normal provider choices. Human provider sign-in was not completed.
+- Changed the login action to open a standalone tab **only when embedded**, with an explicit explanation. Standalone use retains same-tab sign-in. Removed residence-office wording from login and unmatched-account screens.
+- Signature, issuer, audience, expiry, nonce, PKCE/state, identity mapping and all data scopes remain unchanged. Real demo-account setup is still pending the user's provider sign-in.
+- Browser confirmation: the embedded login link has a new-tab target and opens the normal real-provider sign-in page without the preview-only account notice. Standalone login retains the same-tab target. A locator click did not register initially; a coordinate click opened the tab. Anonymous focus refresh was subsequently adjusted not to unmount the login link during interaction.
+- Regression suite: 37 tests passed; frontend typecheck passed. No authenticated callback or signed-in dashboard result is claimed.

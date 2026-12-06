@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Circle, CircleDot, Droplets, Inbox, LogIn, LogOut, ShieldAlert, Thermometer, Wifi, Wrench, Zap } from 'lucide-react';
 import { STATUSES, type Me, type Status } from '@/lib/api';
 import { useSession } from './session';
@@ -91,9 +91,9 @@ export function Guard({ role, children }: { role?: 'student' | 'staff'; children
     <Frame>
       <div className="card center narrow" data-testid="state-not-provisioned">
         <ShieldAlert className="danger-text" width={24} height={24} />
-        <h1 className="h-sm mt3">Access not provisioned</h1>
-        <p className="muted small mt1">You’re signed in, but this account hasn’t been set up for a residence yet. Ask your residence office to provision access, then log in again.</p>
-        <button data-testid="button-logout" className="btn btn-primary mt4" onClick={logout}><LogOut width={14} height={14} />Log out</button>
+        <h1 className="h-sm mt3">Demo account not connected</h1>
+        <p className="muted small mt1">Your identity was verified, but it isn’t linked to an assessment account. Sign in with a configured student or staff account.</p>
+        <button data-testid="button-logout" className="btn btn-primary mt4" onClick={logout}><LogOut width={14} height={14} />Use another account</button>
       </div>
     </Frame>
   );
@@ -108,13 +108,20 @@ export function Guard({ role, children }: { role?: 'student' | 'staff'; children
 }
 
 export function LoginCard() {
+  const [embedded, setEmbedded] = useState(false);
+  useEffect(() => { setEmbedded(window.self !== window.top); }, []);
   return (
     <div className="card narrow login">
       <span className="logo logo-lg"><Wrench width={20} height={20} /></span>
       <h1 className="h-lg mt4">Fixdesk</h1>
-      <p className="muted small mt1">Report room faults and track them until they’re fixed. Use your residence account to continue.</p>
-      <button data-testid="button-login" className="btn btn-primary btn-lg mt4 full" onClick={() => window.location.assign('/api/login')}><LogIn width={16} height={16} />Log in</button>
-      <p className="muted xs mt3">Access is set up by your residence office. There is no self sign-up.</p>
+      <p className="muted small mt1">Report room faults and track them until they’re fixed. Sign in with your assessment account to continue.</p>
+      <a data-testid="button-login" className="btn btn-primary btn-lg mt4 full"
+        href="/api/login" target={embedded ? '_blank' : undefined}
+        rel={embedded ? 'noopener noreferrer' : undefined}
+        aria-describedby="login-help"><LogIn width={16} height={16} />Log in</a>
+      <p id="login-help" className="muted xs mt3">
+        {embedded ? 'Secure sign-in opens in a new tab. Continue using Fixdesk there.' : 'Use the sign-in provider connected to your assessment account.'}
+      </p>
     </div>
   );
 }

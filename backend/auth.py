@@ -161,10 +161,10 @@ def callback(request: Request, db=database):
     user = db.execute("SELECT id FROM users WHERE auth_subject=%s", (claims["sub"],)).fetchone()
     response = RedirectResponse("/", 303) if user else HTMLResponse(
         '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'
-        '<title>Access not provisioned · Fixdesk</title>'
+        '<title>Demo account not connected · Fixdesk</title>'
         '<body style="font-family:system-ui;background:#f9f8f5;color:#183c2d;padding:2rem;max-width:36rem;margin:auto">'
-        '<h1>Access not provisioned</h1><p>Your identity was verified, but no residence account is assigned to it. '
-        'Ask your residence office to provision access, then log in again.</p>'
+        '<h1>Demo account not connected</h1><p>Your identity was verified, but it is not linked to an assessment account. '
+        'Sign in with a configured student or staff account.</p>'
         '<a href="/?auth_error=not_provisioned">Back to Fixdesk</a></body></html>', status_code=403,
     )
     response.delete_cookie("fixdesk_oidc", path="/api/callback")

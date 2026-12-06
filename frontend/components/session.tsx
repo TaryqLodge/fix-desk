@@ -32,7 +32,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     loadRef.current();
     const onFocus = () => {
       // Remove the previous user's UI before rechecking a session changed in another tab.
-      setState({ kind: 'loading' });
+      // Keep the anonymous sign-in link mounted so focusing an iframe cannot
+      // remove it between pointer-down and the browser opening its new tab.
+      setState((current) => current.kind === 'ready' ? { kind: 'loading' } : current);
       loadRef.current();
     };
     window.addEventListener('focus', onFocus);
