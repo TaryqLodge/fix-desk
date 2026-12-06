@@ -1,0 +1,1 @@
+- [Fixdesk assignment scope](fixdesk-scope.md) — midterm prototype constraints and preservation requirements.
