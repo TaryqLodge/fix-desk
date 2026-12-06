@@ -1,30 +1,40 @@
-# Fixdesk — Product Requirements Document
-**CS102 · Mid assignment · Option 1 concept · Draft for approval**
+# Fixdesk V2 — Product Requirements
 
-**User:** Students living in managed accommodation and the staff who handle maintenance.
+**CS102 final · Option 1 (approval to confirm).** The promise is to submit a room issue in under a minute and track it to resolution. The target of 4/5 unaided submissions in ≤60 seconds remains **unmeasured**, not a claimed result.
 
-**Problem:** Room issues are reported in chats or verbally. Students cannot tell whether anyone has acted and staff lose track of open work.
+The user's current infrastructure instruction supersedes Supabase/Vercel/Render in the original final kit: use **Next.js in frontend/, FastAPI in backend/, Replit PostgreSQL, Replit Auth and Replit Publish**. Include runnable Dockerfiles/Compose for portability. Track application events directly in PostgreSQL. Original assignment materials remain in `docs/final-kit/`; the own midterm prototype/docs remain separately preserved.
 
-**Promise:** Report an issue in under one minute and see its progress in one place.
+## Functional scope
 
-**Success metric (target, not measured):** At least 4 of 5 test users submit a valid request in 60 seconds without assistance; all tested cross-account API requests are denied.
+- Two residences, 60 rooms each, 120 students plus two staff, four categories and 100 seeded requests (50/residence), with 198 initial history rows.
+- Real OIDC sign-in with automatic student profiles and server-assigned demo residence/room after verification. Preserve returning profiles and requests; no manual linking or approval. Staff assignment remains backend-only.
+- Students list/search/filter only their own requests and view only their own history, even within the same residence.
+- Students submit trimmed title 1–80, description 1–500, valid category. Owner, room, residence and Submitted status are server-derived.
+- Students may delete only their own Submitted request; staff cannot delete requests. Existing request events remain retained and status history is removed with the request.
+- Staff list/search/filter only their residence, and advance Submitted → In progress → Resolved, one stage exactly. No backwards, skip, repeat or final changes. Lock the request row and atomically write status, history and event.
+- Cross-account detail/update IDs return 404; students cannot use staff actions.
+- Unresolved age ≥48 hours is flagged using UTC timestamps.
+- Staff residence-only analytics report actual creation-to-resolved-history elapsed time; category default priorities apply only to future requests; CSV includes only scoped open requests.
+- Responsive login, student dashboard, create, confirmation, detail/history and staff queue, with loading, empty, error and specific validation states. Sign-out clears user UI and server session.
 
-**Scope:** Student sign-in, create/list/search/filter own requests, view status history; staff list/search/filter requests for their residence, start work and resolve; four issue categories; status updates recorded atomically. Title 1–80 characters and description 1–500 after trimming; category must exist. Room is derived from authenticated student, never supplied by the client. Status: Submitted → In progress → Resolved; only staff may advance one step and no edits after resolution. Other-account detail/update returns 404. Two residences, 60 rooms each and 50 synthetic requests each. Responsive student and staff views with loading, empty and error states.
+## API
 
-**Non-goals:** Real messaging, contractor booking, payments, emergency dispatch, attachments, AI chatbot, maps, automatic priority prediction. No production student data.
+Public `/health`, `/api/health`, `/docs` and `/api/docs`. Application endpoints under `/api`:
 
-**Final-assignment extras (later):** Resolution-time analytics, residence category priority settings, CSV export of open work.
+| Method/path | Behavior |
+|---|---|
+| GET /me, /categories | Verified local account / category reference data |
+| GET /requests | q, status, category_id; server-scoped list |
+| POST /requests | title, description, category_id; student only, 201 |
+| GET /requests/{id} | Scoped detail/history |
+| DELETE /requests/{id} | Owner-only deletion while Submitted; 204 |
+| PATCH /requests/{id}/status | Scoped staff, exact next stage; invalid 409 |
+| GET /analytics | Staff residence counts and mean resolution hours |
+| GET /settings/categories | Staff residence category defaults |
+| PATCH /settings/categories/{id} | Change default_priority low/normal/high |
+| GET /exports/open.csv | Staff residence open requests |
+| POST /events | Scoped dashboard/detail events, identity derived server-side |
 
-**API contract (planned; all except health require verified auth):**
+See `api-contract.md` and the actual FastAPI `/api/openapi.json` for inputs/errors. API tests use real PostgreSQL rollback fixtures; real-person OAuth and physical-phone checks remain a separate requirement.
 
-| Method/path | Input | Output / rule |
-|---|---|---|
-| GET /health | None | 200 service status |
-| GET /me | Token | 200 current role and residence |
-| GET /categories | None | 200 categories |
-| GET /requests | q, status | 200 scoped list |
-| POST /requests | title, category_id, description | 201 own Submitted request; 422 invalid; staff 403 |
-| GET /requests/{id} | ID | 200 scoped detail/history; 404 otherwise |
-| PATCH /requests/{id}/status | status | 200 valid staff advance; 409 invalid; 403 student; 404 out of scope |
-
-**Stack:** Next.js, FastAPI, PostgreSQL and Supabase Auth; frontend Vercel, backend Render. Midterm prototype uses static HTML/CSS/JS and simulated state only. No runtime AI: the workflow is deterministic.
+**Non-goals:** notifications, payment, booking, emergency dispatch, uploads, maps, chatbot, runtime AI, generated assets, extra paid services, unauthenticated provisioning or public staff-role selection.

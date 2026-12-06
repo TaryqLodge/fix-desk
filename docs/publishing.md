@@ -1,30 +1,32 @@
-# Publishing Fixdesk
+# Publish Fixdesk through Replit
 
-## Lowest-overhead suitable option
+The user explicitly replaced the original Supabase/Vercel/Render requirement with native Replit infrastructure. No account at those providers is needed. This is a **server application**, not static publishing.
 
-Use **Static publishing**, not Autoscale or Reserved VM: Fixdesk runs entirely in the browser and needs no server, database, API key or paid integration.
+## Already configured
 
-Replit's official publishing documentation checked during this build says static hosting is free, with outbound transfer billed at **$0.05/GB**. Check the estimate in Publishing before confirming; account allowances and prices may change.
+- Frontend service: production build `pnpm --filter @workspace/frontend run build`; run `pnpm --filter @workspace/frontend run start`.
+- Backend service: build `uv sync --frozen`; run Uvicorn for `backend.main:app`, bound to the service `PORT`.
+- Routes `/api`, `/docs`, `/health` go to FastAPI; other routes go to Next.js.
+- Backend health check: `/api/health`.
+- Runtime credentials: Replit-managed PostgreSQL `DATABASE_URL` and Replit OIDC client `REPL_ID`; no external provider key.
+- No migrations, database seeding or provisioning run in production startup/build commands.
 
-Sources:
-- https://docs.replit.com/features/publishing/deployment-types
-- https://docs.replit.com/billing/deployment-pricing
+## User publishing steps
 
-## Steps
+1. Confirm the new provider choice satisfies instructor requirements; the preserved kit named different providers. Confirm Option 1 approval and the actual LMS deadline.
+2. In Replit's **Publish** tool use the configured server/Autoscale setup. Review both service commands, the resource estimate and account allowances. Existing Replit hosting/usage can carry charges; no extra paid service is introduced.
+3. Review the development-to-production database schema diff. Replit applies that schema through Publish. Do not run the development migration tool against production. For the first publication, ensure the synthetic development fixtures are included using the database options shown by Publish; verify counts after publication rather than assuming them.
+4. Ensure production receives the built-in database configuration and Replit Auth client context. Leave local-only `PUBLIC_ORIGIN` and `API_INTERNAL_URL` unset in Replit. They are only for local Docker/development. The runtime validates its callback host against Replit's supplied domain allowlist.
+5. Click **Publish** yourself. Copy the actual resulting URL to README only after it exists. No live URL or completed publication is claimed yet.
+6. On the live URL confirm `/api/health` says connected, `/docs` opens public interactive API documentation, and `/api/me` returns 401 before sign-in.
+7. Have separate assessment identities sign in. Verified first-time subjects must receive their own student profile and a server-assigned demo residence/room without linking or approval. Returning identities, including authorized staff, must retain their profiles. Development profiles are data and do not automatically propagate to an existing production database.
+8. Confirm Student A1 cannot retrieve Student A2 or B1 records through the screen, direct URL or API. Staff A cannot list/read/update residence B. Test creation, workflow conflicts, search, extras, sign-out and physical-phone layout.
+9. Record the real live app/API URLs, demo video, actual account-isolation results and reviewer feedback. Only after user review and README completion create the final tag.
 
-1. Open **Publish** in Replit and review the Static configuration.
-2. Build command: `pnpm --filter @workspace/fixdesk run build`
-3. Public directory: `artifacts/fixdesk/dist/public`
-4. The Fixdesk service is already configured for static output and an index fallback. No API server needs publishing for this prototype.
-5. Review the publishing estimate, then click **Publish**. The live URL is provided only after publishing.
-6. Share the root URL for the dashboard. Append `?variant=a`, `?variant=b` or `?variant=c` to compare layouts.
+## Staff assignment (operator action only)
 
-For a manual shell build, use `PORT=25099 BASE_PATH=/ pnpm --filter @workspace/fixdesk run build`. Publishing supplies those values from the service configuration.
+Student access requires no operator action. Staff permissions can only be assigned privately by a trusted backend/database operator after verifying the actual person and intended residence. An operator must update the local role and valid residence assignment together and clear the student room when granting staff. Never grant staff from a frontend role selector, identity claim or matching email. Existing authorized staff profiles are not changed by login.
 
-## Important demo limitations
+## After publishing
 
-- Identity switching is simulated and is **not authentication or security**.
-- Data is saved only to localStorage in the same browser/profile and origin. Student and staff views in that browser share updates; another device or the published origin has its own data.
-- Seed users are synthetic. Do not enter sensitive personal information.
-- Clearing browser storage removes locally added requests and status updates. Publishing does not transfer preview-local requests.
-- Peer-review evidence remains pending until a real reviewer supplies feedback.
+Obtain the real production URL from Replit's deployment status; never treat a `.replit.dev` preview as the submitted URL. Re-publish future schema changes through the same Publish flow. Keep the final tagged version available until grading. No final tag, instructor invitation, live multi-account verification, or video has been fabricated.
