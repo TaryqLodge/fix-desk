@@ -59,7 +59,8 @@ def main():
             if db.execute("SELECT 1 FROM schema_migrations WHERE version='002_priority.sql'").fetchone():
                 parser.error("Priority migration already ran; cannot manufacture a before snapshot")
             before = snapshot(db)
-            evidence = {"environment": "Replit development PostgreSQL",
+            environment = os.environ.get("FIXDESK_EVIDENCE_ENVIRONMENT", "Replit development PostgreSQL")
+            evidence = {"environment": environment,
                         "recorded_at": datetime.now(timezone.utc).isoformat(),
                         "before": before, "counts": counts(db),
                         "expectation": "Same count and original-column SHA256; all existing priorities normal; zero nulls"}
@@ -68,7 +69,7 @@ def main():
             # The written expectation and real snapshot exist before any migration DDL.
             (ROOT / "docs/schema.md").write_text(
                 "# Schema and populated migration evidence\n\n"
-                "Database: Replit development PostgreSQL. Original final-kit schema instructions are preserved in docs/final-kit/.\n\n"
+                f"Database: {environment}. Original final-kit schema instructions are preserved in docs/final-kit/.\n\n"
                 "## Recorded BEFORE migration 002\n\n"
                 f"- Recorded UTC: {evidence['recorded_at']}\n"
                 f"- Request count: {before['count']}\n- Original-column SHA256: `{before['sha256']}`\n"

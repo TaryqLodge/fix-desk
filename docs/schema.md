@@ -16,3 +16,11 @@ Database: Replit development PostgreSQL. Original final-kit schema instructions 
 Initial migration creates six linked domain tables. A composite room/residence foreign key enforces room scope. Identity columns generate IDs above the preserved seed maximum. Auth subjects are unique opaque Replit subjects; only privately mapped accounts have access. Sessions, one-use OIDC state and events are PostgreSQL-backed. Category defaults are keyed by residence/category and affect new requests only.
 
 Development migration commands are explicit, never startup/build hooks. Replit Publish applies the development-to-production schema diff; do not run this development migration tool against production.
+
+## Observed AFTER migration 002
+
+- UTC: 2026-12-06T15:46:49.826307+00:00
+- Request count: 100
+- Original-column SHA256: `e456fee5e04527b3b8b30407b0fb8ffb7f6df8662cd89774ca8a78c2049c88e5` (unchanged)
+- Normal: 100; null: 0.
+- No drop, reseed, or original-column update performed.
