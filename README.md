@@ -15,7 +15,7 @@ The chosen forest-green midterm design and student → submit → confirmation �
 - Demo video: **PENDING user recording**.
 - Real-provider account walkthrough and live multi-account/physical-phone verification: **PENDING**. A synthetic signed-identity browser isolation journey passed.
 - GitHub repository: [TaryqLodge/fix-desk](https://github.com/TaryqLodge/fix-desk). [Submission PR #7](https://github.com/TaryqLodge/fix-desk/pull/7) is open and awaiting its automated check and an independent human approval; it has not been merged. The six backlog issues are [#1–#6](https://github.com/TaryqLodge/fix-desk/issues); #1 is closed as implemented, and #2–#6 remain open for acceptance/release work.
-- `main` is protected: PR required, one approving review, passing `test` check, no force pushes or deletion. CI passed for the current PR head; the independent review and merge remain outstanding.
+- `main` is protected: PR required, one approving review, passing `test` check, no force pushes or deletion. GitHub Actions passed on the submission branch; [run 47683978077](https://github.com/TaryqLodge/fix-desk/actions/runs/47683978077) tested commit `233705e`. The evidence update after that run is documentation-only; independent review and merge remain outstanding.
 - Peer review, instructor invitation, deadline/Option 1 confirmation and final tag: **PENDING**.
 
 ## Fresh clone: Replit (recommended)

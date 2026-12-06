@@ -43,7 +43,7 @@ Additional controls tested: missing/expired session 401, CSRF, role-specific ope
 |---|---|
 | GitHub Issues backlog | **Created.** Issues [#1–#6](https://github.com/TaryqLodge/fix-desk/issues) reflect the six local backlog tickets. #1 is closed as development implementation complete; #2–#6 remain open because human/live acceptance or release work remains. |
 | Protected `main` | **Enabled.** GitHub confirms `main` requires a PR, one approving review and passing `test` status; administrators are included; force pushes and deletions are disabled. |
-| Tested/reviewed pull requests | **PR #7 open.** Local tests/typecheck/build pass, and GitHub Actions run [47683785419](https://github.com/TaryqLodge/fix-desk/actions/runs/47683785419) passed on the current PR head. One independent human review remains pending; the PR is not merged. |
+| Tested/reviewed pull requests | **PR #7 open.** Local tests/typecheck/build pass, and GitHub Actions run [47683978077](https://github.com/TaryqLodge/fix-desk/actions/runs/47683978077) passed on code candidate `233705e`. The later changes are evidence-only documentation edits. One independent human review remains pending; the PR is not merged. |
 | Persistent events | **Passed.** PostgreSQL `events` records login, request creation, status changes, category-default changes, exports, and dashboard/detail views. `tests/test_api.py` verifies database writes and account scope; Docker uses persistent PostgreSQL volume storage. Request deletion detaches earlier request events and records `request_deleted`. |
 
 ## Outstanding manual submission steps
