@@ -1,10 +1,10 @@
 ---
 name: Fixdesk assignment scope
-description: User-stated scope and preservation constraints for the Fixdesk midterm.
+description: User-stated final upgrade scope, budget, and preservation constraints.
 ---
 
-Fixdesk is a CS102 midterm prototype, not the planned production application. Keep it lightweight, local-only and exactly five functional screens with three dashboard layouts. Preserve the supplied Part 2 documents and seed/test files. Do not add real authentication, APIs, notifications, payments or runtime AI.
+The current request upgrades the CS102 midterm prototype to Fixdesk V2 for the final. Preserve the chosen design, core journey, own midterm files separately, and existing seed data/tests. The final explicitly requires Next.js in frontend/, FastAPI in backend/, Supabase PostgreSQL and real Supabase Auth, with Vercel frontend and Render or Vercel backend deployment. The former local-only prototype boundary no longer applies.
 
-**Why:** The user explicitly limited scope, requested minimal Agent usage with a $5 maximum budget, and specified Next.js, FastAPI and PostgreSQL only as the planned final stack.
+**Why:** The user's supplied final upgrade instructions explicitly replace the former midterm-only scope. They retain a $5 maximum Agent usage target, request only missing essentials, and forbid unnecessary rebuilding or fabricated evidence.
 
-**How to apply:** Preserve this boundary during follow-up prototype work unless the user explicitly changes scope. Peer critique must remain pending until actual feedback arrives; never invent a reviewer or test evidence.
+**How to apply:** Implement the six supplied final tickets one at a time with a branch and PR per ticket in the specified personal private repository. Use provisioned identities, no public signup or simulated login. Do not add runtime AI, generated assets, notifications, payments, booking, uploads or optional features. Keep real verification, peer critique, demo links and deployments pending until actually performed. Do not tag final-submission before the user's live review, recorded video and completed README.
