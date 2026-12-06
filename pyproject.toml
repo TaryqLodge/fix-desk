@@ -1,10 +1,7 @@
 [project]
 name = "repl-nix-workspace"
 version = "0.1.0"
-description = "Add your description here"
-authors = [
-    { name = "TaryqLodge", email = "taryq.lodge@gmail.com" }
-]
+description = "Fixdesk Next.js and FastAPI maintenance application"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi==0.135.1",
@@ -14,10 +11,3 @@ dependencies = [
     "pytest==9.0.2",
     "uvicorn==0.41.0",
 ]
-
-[project.scripts]
-repl-nix-workspace = "repl_nix_workspace:main"
-
-[build-system]
-requires = ["uv_build>=0.13.4,<0.14.0"]
-build-backend = "uv_build"

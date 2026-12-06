@@ -3,6 +3,7 @@ import os
 from contextlib import contextmanager
 
 import psycopg
+from fastapi import Depends
 from psycopg.rows import dict_row
 
 
@@ -16,3 +17,7 @@ def connection():
 def get_db():
     with connection() as conn:
         yield conn
+
+
+# Commit/rollback before FastAPI sends the response, not after success is visible.
+database = Depends(get_db, scope="function")

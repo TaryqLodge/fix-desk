@@ -1,0 +1,17 @@
+# Current access matrix
+
+| Action | Anonymous | Student | Staff |
+|---|---|---|---|
+| Health and API docs | Allowed | Allowed | Allowed |
+| Identity and categories | 401 | Own mapped identity/categories | Own mapped identity/categories |
+| List/search requests | 401 | Own user ID only | Assigned residence only |
+| Create request | 401 | Own account/room; Submitted | 403 |
+| Detail/history | 401 | Own request only | Assigned residence |
+| Advance status | 401 | 403 for own; 404 for others | Assigned residence, next stage exactly |
+| Analytics/settings/CSV | 401 | 403 | Assigned residence only |
+| Dashboard/detail events | 401 | Own identity and own request | Own identity and residence-scoped request |
+| Provision identities | No public endpoint | No public endpoint | No public endpoint |
+
+Verified but unmapped sign-in returns 403 and records only its verified subject in a private pending table. Mapping is an operator action after verifying the actual person. FastAPI never trusts frontend user, role, residence or room IDs; extra create fields are rejected. Every detail/update request is scoped before accessing its history or performing a staff action.
+
+Subjects are unique opaque Replit identity strings. Session lookup also checks that its subject still matches the mapped local user, revoking access on remap. Browser access is through FastAPI only; database credentials remain server-side. CSRF is required for authenticated writes; CSV GET is scope-protected and formula-safe.
