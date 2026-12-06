@@ -1,1 +1,1 @@
-- [Fixdesk assignment scope](fixdesk-scope.md) — midterm prototype constraints and preservation requirements.
+- [Fixdesk assignment scope](fixdesk-scope.md) — final upgrade supersedes midterm limits; native Replit providers supersede the archived external-provider kit.

@@ -3,8 +3,8 @@ name: Fixdesk assignment scope
 description: User-stated final upgrade scope, budget, and preservation constraints.
 ---
 
-The current request upgrades the CS102 midterm prototype to Fixdesk V2 for the final. Preserve the chosen design, core journey, own midterm files separately, and existing seed data/tests. The final explicitly requires Next.js in frontend/, FastAPI in backend/, Supabase PostgreSQL and real Supabase Auth, with Vercel frontend and Render or Vercel backend deployment. The former local-only prototype boundary no longer applies.
+The current request upgrades the CS102 midterm prototype to Fixdesk V2 for the final. The user subsequently replaced the final kit's Supabase/Vercel/Render requirements with native Replit PostgreSQL, Replit Auth and Replit Publish, while retaining mandatory Next.js and FastAPI. The former local-only prototype boundary no longer applies.
 
-**Why:** The user's supplied final upgrade instructions explicitly replace the former midterm-only scope. They retain a $5 maximum Agent usage target, request only missing essentials, and forbid unnecessary rebuilding or fabricated evidence.
+**Why:** The user explicitly changed infrastructure to minimize external dependencies, manual configuration and costs, without adding paid services. They retain the assignment documentation/testing obligations and prior minimal-usage target.
 
-**How to apply:** Implement the six supplied final tickets one at a time with a branch and PR per ticket in the specified personal private repository. Use provisioned identities, no public signup or simulated login. Do not add runtime AI, generated assets, notifications, payments, booking, uploads or optional features. Keep real verification, peer critique, demo links and deployments pending until actually performed. Do not tag final-submission before the user's live review, recorded video and completed README.
+**How to apply:** Follow the current AGENTS.md requirements rather than the archived provider-specific kit. Do not reinstate external providers from old documents. Preserve honest release gaps and never tag final-submission before the user's live review, recorded video and completed README.

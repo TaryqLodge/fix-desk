@@ -5,6 +5,7 @@
 .local
 /generated-artifacts/
 **/__pycache__/
+.pythonlibs/
 .pytest_cache/
 .env
 .env.*

@@ -1,14 +1,14 @@
-# Six tickets
-Autonomy scale: A = agent can implement from explicit acceptance criteria; H = human decision or external verification required. Review every PR, never give the agent secrets, never claim tests were run unless observed.
+# Fixdesk V2 — six-ticket status
 
-| Ticket | Scope | Autonomy | Acceptance criteria |
-|---|---|---|---|
-| 1 | Schema and seed data | A | Given a fresh database, run schema then seed; exactly 2 residences, 120 rooms, 122 users (120 students, 2 staff), 4 categories, 100 requests (50/residence), 198 history rows. All FKs valid; histories end at current status; repeat seed yields unchanged counts. `python backend/seed.py` and `python -m unittest discover -s tests -v` pass. Synthetic emails only. |
-| 2 | Auth and access | A + H (configure Supabase) | FastAPI verifies JWT; unauthenticated returns 401; student sees only own records, staff only assigned residence; another tenant's ID returns 404; no trusted client role/user ID. Tests with two accounts. |
-| 3 | Request API and status workflow | A | Valid create returns 201 with Submitted and initial history; invalid category/title/description returns 422; only scoped staff can advance Submitted → In progress → Resolved; skip/reverse/final changes return 409; changes and history atomic. |
-| 4 | Next.js UI and integration | A + H (peer review) | Dashboard, create, confirmation, detail and staff queue work at 320px+; API wired; loading/empty/error states and search/filter work; form validation gives specific errors; no data retained on sign-out. |
-| 5 | Migration and extras | A | Write expectation before adding required priority column to populated requests; run migration against PostgreSQL, show before/after counts and no nulls; add scoped analytics, staff category priority settings and CSV export; tests include isolation. |
-| 6 | Deploy and submit | H + A | Vercel and Render URLs work; /docs public; PostgreSQL connected; real two-account tests and phone walkthrough; at least six backend tests with one command; README, Git PRs, build log, demo link and final tag completed. |
+Original midterm backlog: `docs/midterm/backlog.md`. Supplied final backlog: `docs/final-kit/repo/docs/backlog.md`. The user's revised infrastructure instruction replaces external providers with Replit services; all security/testing/documentation obligations remain.
 
-## Ticket 1 implementation notes
-Files: `backend/schema.sql`, `backend/seed.py`, `backend/seed.sql`, `tests/test_seed.py`. Use a fresh demo database only. No real credentials, emails or records. SQL is generated deterministically, with explicit IDs and `ON CONFLICT (id) DO NOTHING`. Run generator after changing fixtures and commit generated SQL. `docs/seed-test-results.txt` records eight local passing tests using SQLite with foreign keys enabled; PostgreSQL execution is a later task, not claimed here.
+| Ticket | Implemented / actual evidence | Remaining human or external verification |
+|---|---|---|
+| 1 — PostgreSQL schema and fixtures | Six linked tables, safe identity sequences, exact seeded counts, seed rerun, original eight tests | None for development fixture implementation |
+| 2 — Auth and isolation | Replit OIDC signature/issuer/audience/expiry/nonce, PKCE/state, hashed PostgreSQL sessions, private subject mapping, student/staff scope, 401/403/404 tests | Five actual demo identities privately mapped; real-account walkthrough |
+| 3 — API and workflow | Validated create, server-owned identity/room/status, row-locked one-stage transitions, atomic history/event, filters and automated tests | Real screen/API walkthrough with provisioned users |
+| 4 — Next.js UI | Existing chosen design ported to frontend/; API journeys/filters/errors/loading/empty states, CSRF and server logout, typecheck/build | Signed-in rendered UI and physical-phone verification |
+| 5 — Populated migration/extras | Committed real pre-DDL snapshot; actual priority migration preserved count/hash; no nulls; scoped analytics/settings/CSV and PostgreSQL events tested | Live scoped-account checks after publishing |
+| 6 — Release | Native Replit service production commands; actual Docker images/Compose execution; 37 passing tests; docs, env example and exact GitHub commands | Repository access/PRs, Publish click, real identities/live checks, peer/instructor review, video, final tag |
+
+Do not treat pending release work as completed. No public signup, fake auth, runtime AI, notifications, payments, booking or uploads.

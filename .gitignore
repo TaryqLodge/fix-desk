@@ -54,6 +54,7 @@ Thumbs.db
 .cache/
 .local/
 __pycache__/
+.pythonlibs/
 *.py[cod]
 .pytest_cache/
 .env
